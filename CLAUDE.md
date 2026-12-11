@@ -1,0 +1,28 @@
+## What this repo is
+BotCheck: a free web app that scans one public URL and reports bot-traffic readiness (robots.txt and AI crawlers,
+security headers, public bot-protection signals, challenge and rate-limit detection, 0–100 score with plain-English
+explanations). Built by Ralph in 7 days (2026-12-07 → 2026-12-13) as a solo-founder simulation managed in Linear.
+
+## How we work
+1. **Spec first.** Every behaviour change goes through OpenSpec: propose → Ralph reviews → apply → archive.
+   Don't write feature code without an approved change in `openspec/changes/`.
+2. **One change = one Linear issue.** Change folder names start with the issue key (`bot-12-security-headers`).
+   Branch name = Linear's copied branch name. PR title or description includes `Fixes BOT-12`.
+3. **Linear MCP** (if connected): read the BOT issue before starting, comment with a short summary when the PR opens,
+   and never create more than 3 issues in a session without asking (the Free plan caps the workspace at 250 issues).
+4. **Small changes**, each shippable in 2–3 hours. If a change grows, split it and propose the rest separately.
+5. **Tests with every change.** Use pytest, keep network calls mocked in unit tests, and keep CI green before asking for review.
+
+## Stack
+Python 3.12 · FastAPI · httpx · Jinja2 + HTMX · pytest · ruff · GitHub Actions.
+
+## Hard rules for the scanner
+- **Passive and polite:** at most about 5 outbound requests per scan, 10 s timeout, no retry loops, honest User-Agent.
+- **Never bypass a challenge, CAPTCHA, block or rate limit.** Detect it, report it, stop.
+- **SSRF guard on every outbound request**, including after each redirect: block private, loopback, link-local and cloud metadata IPs.
+- **Public signals only:** every rule in `signatures.json` must cite a public `source_url`. No proprietary or employer knowledge.
+- **No personal data in logs.**
+
+## Writing style for user-facing text
+Plain English for non-experts. Every finding answers "what this means" and "what to do" in one sentence each.
+Short sentences, no jargon without a one-line explanation.
