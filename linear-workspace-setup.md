@@ -121,3 +121,87 @@ Post a **project update** at the end of Days 2, 4 and 7.
   [pricing: customer requests included](https://linear.app/pricing.md)
 - When several testers ask for the same thing, link all their requests to one BOT issue and check how the
   count appears in prioritisation **(inference)**.
+
+---
+
+## Update 2026-12-11: single-team design (supersedes §1, §2, §3, §5, §6 above)
+
+**Why:** the workspace `Lplazo` already had team LPL, and Free allows 2 teams. BotCheck takes the second slot as one team,
+`BOT`. Support work lives in BOT under the Support role label. Ralph plays all four roles.
+
+**Built in Linear (2026-12-11)**
+- Team **BOT** (BotCheck) with Triage on, status "Waiting on customer", weekly cycles. Cycle 1 runs 2026-12-14 → 2026-12-20 (SGT).
+- Initiative **Launch BotCheck v1** with 4 projects: **BotCheck MVP** (P-BOT-1), **Infra & CI/CD** (P-BOT-2),
+  **Security & Compliance** (P-BOT-3), **Support & Feedback** (P-BOT-4). The Feedback widget project is created on the last day.
+- Milestones on BotCheck MVP: M1 Scanner core 2026-12-15 · M2 Score + results UI 2026-12-17 · M3 Public beta 2026-12-19 · M4 v1 shipped 2026-12-20.
+  These dates replace the missed 12-08 → 12-13 ones. Cycle 1 now starts 12-14, so the project is re-baselined by one week.
+- Team labels: **Role** (PM, DevOps, Security, Support) · **Area** (scanner, scoring, ui, infra, linear-api) ·
+  **Source** (self, tester, from-support) · Chore · Docs. Bug, Feature and Improvement are workspace labels shared with LPL.
+  `from-support` is not named `support` because label names are not case-sensitive and would clash with the Role label.
+- Issues BOT-1 to BOT-10 are changes 01–10 (all in Cycle 1, assigned to me). BOT-11 to BOT-13 are the backfilled chores (Done).
+
+**Not done yet**
+- PRD project document on BotCheck MVP (needs your input: problem, users, v1 scope, out of scope, success criteria).
+- Blocks relations (BOT-2 blocks BOT-3 to BOT-6), and the Feedback widget project.
+- GitHub and Slack connections, then confirm status automation (open PR → In Progress, merge → Done, review → In Review).
+- Templates and views, which can't be created through the MCP. Create them by hand:
+
+### Templates (Team settings → Templates). Each pre-sets a Role label.
+
+**Feature request** (Role: PM, Type: Feature)
+```
+**Problem (in the customer's words):**
+**Who asked:** (link customer requests)
+**Proposed change:**
+**Out of scope:**
+**OpenSpec change ID:**
+```
+
+**Bug report** (Type: Bug)
+```
+**URL scanned:**
+**Steps to reproduce:**
+1.
+**Expected:**
+**Actual:**
+**Environment:** browser / OS / local or production
+**Evidence:** screenshot, JSON export, log line
+**Customer impact:** who is affected, workaround?
+```
+
+**DevOps change** (Role: DevOps, Type: Chore)
+```
+**What changes:**
+**Why now:**
+**Rollout steps:**
+**Rollback:**
+**How I'll know it worked:**
+```
+
+**Security finding** (Role: Security, Type: Bug)
+```
+**What I found:**
+**Where (file, endpoint, rule):**
+**Risk if left alone:**
+**Fix:**
+**Public source (if a signature rule):**
+```
+
+**Support ticket** (Role: Support, Source: tester)
+```
+**Customer:**
+**What they asked:**
+**What I checked:**
+**Answer / next step:**
+**Linked BOT issue:**
+```
+
+### Saved views (Views → New view, shared with the team)
+
+| View | Filters | Group by |
+|---|---|---|
+| PM overview | Team BOT · status not Done/Canceled | Project, then milestone |
+| My work: PM / DevOps / Security / Support | Label = that Role label · not Done/Canceled | Status |
+| Support queue | Status = Triage, or label Role/Support, not Done/Canceled | Status |
+| Open bugs | Label = Bug · not Done/Canceled | Priority |
+| This cycle | Cycle = current | Project |
