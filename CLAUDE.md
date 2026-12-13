@@ -13,6 +13,9 @@ explanations). Built by Ralph in 7 days (2026-12-07 → 2026-12-13) as a solo-fo
 4. **Small changes**, each shippable in 2–3 hours. If a change grows, split it and propose the rest separately.
 5. **Tests with every change.** Use pytest, keep network calls mocked in unit tests, and keep CI green before asking for review.
 
+## Agent teams
+Before creating or managing a Claude agent team, read `claude-agent-teams.md` and follow it.
+
 ## Stack
 Python 3.12 · FastAPI · httpx · Jinja2 + HTMX · pytest · ruff · GitHub Actions.
 
