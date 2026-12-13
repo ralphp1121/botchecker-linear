@@ -16,6 +16,12 @@ explanations). Built by Ralph in 7 days (2026-12-07 → 2026-12-13) as a solo-fo
 ## Agent teams
 Before creating or managing a Claude agent team, read `claude-agent-teams.md` and follow it.
 
+Three roles are defined in `.claude/agents/`: `product-manager`, `devops`, `secops`. Each writes only to its own folder under `agents-workspace/` (devops also owns `src/`, `tests/` and CI). Ownership, handoffs, severity scale and the Linear protocol are in `agents-workspace/README.md`.
+- `/triage-backlog`: pm ranks the Linear backlog, consults devops and secops, recommends the next change. No code.
+- `/ship-change <change-name>`: secops threat model → Ralph approves spec → devops implements and QA-tests → secops review → PR → Ralph approves deploy.
+- Agents tag Linear comments `[PM]` / `[DevOps]` / `[Security]`. All agents together create at most 3 issues per session.
+- Never merge or deploy without Ralph's explicit yes.
+
 ## Stack
 Python 3.12 · FastAPI · httpx · Jinja2 + HTMX · pytest · ruff · GitHub Actions.
 
