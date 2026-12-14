@@ -83,6 +83,10 @@ def test_ci_actions_are_pinned_to_commit_sha():
         assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", ref), ref
 
 
+def test_ci_checkout_does_not_persist_credentials():
+    assert "persist-credentials: false" in WORKFLOW.read_text()
+
+
 def test_ci_runs_python_312_lint_and_tests():
     text = WORKFLOW.read_text()
     assert 'python-version: "3.12"' in text

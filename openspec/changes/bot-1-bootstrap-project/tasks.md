@@ -3,7 +3,7 @@
 ## 1. Project scaffold
 
 - [x] 1.1 Add `pyproject.toml` (Python 3.12, `fastapi`, `uvicorn`; dev: `pytest`, `httpx`, `ruff`) and `src/botcheck/__init__.py`; verify `pip install -e ".[dev]"` succeeds.
-- [ ] 1.2 Add `src/botcheck/main.py` with the FastAPI app, `GET /healthz` and a minimal `GET /`, plus a launch path that reads `HOST`/`PORT` (defaults `127.0.0.1`/`8000`), passes `--no-proxy-headers` and disables the access log, and disables `/docs`, `/redoc` and `/openapi.json`; verify `curl -i localhost:8000/healthz` returns 200 with `{"status":"ok"}`, the socket is bound to 127.0.0.1, and the docs URLs return 404. Consult secops.
+- [x] 1.2 Add `src/botcheck/main.py` with the FastAPI app, `GET /healthz` and a minimal `GET /`, plus a launch path that reads `HOST`/`PORT` (defaults `127.0.0.1`/`8000`), passes `--no-proxy-headers` and disables the access log, and disables `/docs`, `/redoc` and `/openapi.json`; verify `curl -i localhost:8000/healthz` returns 200 with `{"status":"ok"}`, the socket is bound to 127.0.0.1, and the docs URLs return 404. Consult secops.
 
 ## 2. Tests
 
@@ -22,7 +22,7 @@
 
 ## 5. Cloudflare Tunnel access
 
-- [ ] 5.1 Add `deploy/cloudflared/config.example.yml` (ingress to `http://127.0.0.1:8000`, placeholders only, last rule `service: http_status:404`) and `.gitignore` entries (`.cloudflared/`, `*.pem`, `deploy/cloudflared/*` except the template, `deploy/**/credentials*.json`); verify `git check-ignore` matches `<UUID>.json`, `cert.pem`, `credentials.json` and `config.yml` under `deploy/cloudflared/` and `.cloudflared/`, and `git status` shows no credential files after copying the template to a real config. Consult secops.
+- [x] 5.1 Add `deploy/cloudflared/config.example.yml` (ingress to `http://127.0.0.1:8000`, placeholders only, last rule `service: http_status:404`) and `.gitignore` entries (`.cloudflared/`, `*.pem`, `deploy/cloudflared/*` except the template, `deploy/**/credentials*.json`); verify `git check-ignore` matches `<UUID>.json`, `cert.pem`, `credentials.json` and `config.yml` under `deploy/cloudflared/` and `.cloudflared/`, and `git status` shows no credential files after copying the template to a real config. Consult secops.
 - [x] 5.2 Add the README "Expose via Cloudflare Tunnel" section (`brew install cloudflared`, `tunnel login`, `tunnel create botcheck`, `tunnel route dns`, config from the template, `tunnel run`), plus safety notes: run the tunnel only while testing and stop `cloudflared` afterwards, no `--reload` while exposed, never commit or share `cert.pem` or the credentials file; verify each command matches current Cloudflare docs.
 - [ ] 5.3 Ralph runs the tunnel setup, guided by the README (needs hostname; agents must not run `cloudflared tunnel login`; consult secops before this step); verify `curl -i https://<hostname>/healthz` from outside the LAN returns 200.
 
