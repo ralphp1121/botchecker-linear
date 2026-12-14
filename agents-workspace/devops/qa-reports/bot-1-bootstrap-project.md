@@ -2,7 +2,7 @@
 
 Date: 2026-12-14. Reviewed commit: 68ffc5f. Branch: `ralph/bot-1-bootstrap-project-fastapi-skeleton-healthz`. Python 3.12.16 (Homebrew), fastapi 0.168.0, uvicorn 0.57.0, pytest 9.2.0, ruff 0.17.7.
 
-**Status: NOT READY for PR.** Local QA passes. Still open: secops gate 2, CI green on a real PR (scenarios marked PENDING), and task 5.3 (Ralph).
+**Status: READY for review.** Local QA passes, secops gate 2 is PASS-WITH-NOTES, CI is green on PR #1. Still open: task 5.3 (Ralph).
 
 ## Scenario coverage
 
@@ -20,7 +20,7 @@ Date: 2026-12-14. Reviewed commit: 68ffc5f. Branch: `ralph/bot-1-bootstrap-proje
 | 10 | API docs not exposed | `test_healthz.py::test_docs_endpoints_return_404` | pass | Manual curl: 404 on all three |
 | 11 | Run documentation: following the README | `test_repo_files.py::test_readme_documents_run_and_tunnel` | pass | Ran install, `python -m botcheck`, curl as written |
 | 12 | Run documentation: tunnel safety notes | `test_repo_files.py::test_readme_tunnel_safety_notes` | pass | Text check only |
-| 13 | CI: pull request opened | `test_repo_files.py::test_ci_runs_python_312_lint_and_tests` | PENDING | Workflow content verified. The real run needs a PR. Cannot be observed before the PR exists |
+| 13 | CI: pull request opened | `test_repo_files.py::test_ci_runs_python_312_lint_and_tests` | pass | PR #1: GitHub Actions job `test` green (13 s) on 20200d9 |
 | 14 | CI least privilege | `test_repo_files.py::test_ci_least_privilege`, `test_ci_actions_are_pinned_to_commit_sha`, `test_ci_checkout_does_not_persist_credentials` | pass | `permissions: contents: read`, `persist-credentials: false` on checkout, triggers `pull_request` and push to `main` only, both actions pinned to full SHA (checkout v7.0.1, setup-python v7.1.0, resolved via `gh api`) |
 | 15 | Tests need no network | all tests | pass, with caveat | No test makes an outbound call. Two test modules use `127.0.0.1` only. I did not run `pytest` with the network disabled |
 

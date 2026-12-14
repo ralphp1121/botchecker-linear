@@ -14,7 +14,7 @@
 ## 3. Lint and CI
 
 - [x] 3.1 Add ruff config to `pyproject.toml`; verify `ruff check .` passes.
-- [ ] 3.2 Add `.github/workflows/ci.yml` (Python 3.12, install, `ruff check`, `pytest`, on pull requests) with `permissions: contents: read`, no `pull_request_target`, and actions pinned to a commit SHA or exact version; verify the workflow is green on the PR. Consult secops.
+- [x] 3.2 Add `.github/workflows/ci.yml` (Python 3.12, install, `ruff check`, `pytest`, on pull requests) with `permissions: contents: read`, no `pull_request_target`, and actions pinned to a commit SHA or exact version; verify the workflow is green on the PR. Consult secops.
 
 ## 4. Documentation
 
