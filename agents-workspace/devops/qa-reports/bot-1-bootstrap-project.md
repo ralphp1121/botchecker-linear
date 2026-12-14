@@ -1,6 +1,6 @@
 # QA report: bot-1-bootstrap-project (BOT-1)
 
-Date: 2026-12-14. Branch: `ralph/bot-1-bootstrap-project-fastapi-skeleton-healthz`. Python 3.12.16 (Homebrew), fastapi 0.168.0, uvicorn 0.57.0, pytest 9.2.0, ruff 0.17.7.
+Date: 2026-12-14. Reviewed commit: 68ffc5f. Branch: `ralph/bot-1-bootstrap-project-fastapi-skeleton-healthz`. Python 3.12.16 (Homebrew), fastapi 0.168.0, uvicorn 0.57.0, pytest 9.2.0, ruff 0.17.7.
 
 **Status: NOT READY for PR.** Local QA passes. Still open: secops gate 2, CI green on a real PR (scenarios marked PENDING), and task 5.3 (Ralph).
 
@@ -21,12 +21,18 @@ Date: 2026-12-14. Branch: `ralph/bot-1-bootstrap-project-fastapi-skeleton-health
 | 11 | Run documentation: following the README | `test_repo_files.py::test_readme_documents_run_and_tunnel` | pass | Ran install, `python -m botcheck`, curl as written |
 | 12 | Run documentation: tunnel safety notes | `test_repo_files.py::test_readme_tunnel_safety_notes` | pass | Text check only |
 | 13 | CI: pull request opened | `test_repo_files.py::test_ci_runs_python_312_lint_and_tests` | PENDING | Workflow content verified. The real run needs a PR. Cannot be observed before the PR exists |
-| 14 | CI least privilege | `test_repo_files.py::test_ci_least_privilege`, `test_ci_actions_are_pinned_to_commit_sha` | pass | `permissions: contents: read`, `pull_request` only, both actions pinned to full SHA (checkout v7.0.1, setup-python v7.1.0, resolved via `gh api`) |
+| 14 | CI least privilege | `test_repo_files.py::test_ci_least_privilege`, `test_ci_actions_are_pinned_to_commit_sha`, `test_ci_checkout_does_not_persist_credentials` | pass | `permissions: contents: read`, `persist-credentials: false` on checkout, triggers `pull_request` and push to `main` only, both actions pinned to full SHA (checkout v7.0.1, setup-python v7.1.0, resolved via `gh api`) |
 | 15 | Tests need no network | all tests | pass, with caveat | No test makes an outbound call. Two test modules use `127.0.0.1` only. I did not run `pytest` with the network disabled |
+
+## Secops consult points applied
+
+- 1.2: log test captures real stdout/stderr (covers `uvicorn.access` and `uvicorn.error`); docs 404 test present.
+- 3.2: `persist-credentials: false`, SHAs commented with versions, `pull_request` and push only.
+- 5.1: `git check-ignore -v` run on `<uuid>.json`, `cert.pem`, `config.yml`, `.cloudflared/x` (all ignored); `config.example.yml` not ignored.
 
 ## Command output summary
 
-- `pytest`: 20 passed, 1 warning (1.4 s).
+- `pytest`: 21 passed, 1 warning (1.4 s).
 - `ruff check .`: All checks passed.
 - `ruff format --check .`: 43 files already formatted. (CI also runs this; the spec only requires `ruff check` and `pytest`.)
 - `pip install -e ".[dev]"` on a fresh Python 3.12 venv: succeeds.
@@ -48,4 +54,4 @@ Date: 2026-12-14. Branch: `ralph/bot-1-bootstrap-project-fastapi-skeleton-health
 4. **Deprecation warning:** Starlette says `TestClient` with `httpx` is deprecated and suggests `httpx2`. The spec lists `httpx`, so I kept it. Suggest a small follow-up chore (low priority) before it becomes an error.
 5. **Dependencies have lower bounds only**, no lockfile and no `pip-audit` (secops T6 follow-up, outside this change).
 6. **Environment:** Python 3.12 was not installed on this machine. I installed `python@3.12` with Homebrew. Not a repo change.
-7. `HOST=0.0.0.0` is accepted silently (secops T10, accepted).
+7. `HOST=0.0.0.0` is accepted silently (secops T10, accepted). The optional one-line warning was not added.
