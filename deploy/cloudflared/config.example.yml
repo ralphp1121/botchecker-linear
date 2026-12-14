@@ -1,0 +1,10 @@
+# Template only. Copy to ~/.cloudflared/config.yml and fill in the placeholders.
+# Never commit the real config, cert.pem or the tunnel credentials file (<TUNNEL_ID>.json).
+tunnel: <TUNNEL_ID>
+credentials-file: /Users/<YOUR_USER>/.cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  - hostname: <YOUR_HOSTNAME>
+    service: http://127.0.0.1:8000
+  # Catch-all: anything not matched above gets a 404.
+  - service: http_status:404

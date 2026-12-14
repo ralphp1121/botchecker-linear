@@ -5,3 +5,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+
+# Cloudflare Tunnel: credentials and real config must never be committed
+.cloudflared/
+*.pem
+deploy/cloudflared/*
+!deploy/cloudflared/config.example.yml
+deploy/**/credentials*.json
+*.egg-info/
