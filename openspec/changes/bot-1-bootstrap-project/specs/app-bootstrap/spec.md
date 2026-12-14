@@ -39,12 +39,48 @@ The app SHALL read its listen host and port from the `HOST` and `PORT` environme
 - **THEN** it listens on port 9000
 
 ### Requirement: Tunnel config hygiene
-The repository SHALL contain only a template for Cloudflare Tunnel configuration. Tunnel credentials and the real tunnel config MUST NOT be committed.
+The repository SHALL contain only a template for Cloudflare Tunnel configuration. Tunnel credentials, the tunnel certificate and the real tunnel config MUST NOT be committed.
 
 #### Scenario: Template only
 - **WHEN** the repository is inspected
 - **THEN** `deploy/cloudflared/config.example.yml` exists and points ingress at `http://127.0.0.1:8000`
-- **AND** `.gitignore` excludes tunnel credential files and any real `config.yml` under `deploy/`
+
+#### Scenario: Credential files are ignored
+- **WHEN** a file named `<UUID>.json`, `cert.pem`, `credentials*.json` or `config.yml` is placed under `deploy/cloudflared/` or `.cloudflared/`
+- **THEN** `git status` does not list it
+- **AND** `git check-ignore` matches it
+- **AND** `deploy/cloudflared/config.example.yml` is still tracked
+
+### Requirement: Safe tunnel template
+The tunnel config template SHALL use placeholders only and SHALL end its ingress rules with a catch-all that returns 404.
+
+#### Scenario: Template contents
+- **WHEN** `deploy/cloudflared/config.example.yml` is inspected
+- **THEN** its last ingress rule is `service: http_status:404`
+- **AND** it contains no real hostname, tunnel ID or account email
+
+### Requirement: No personal data in logs
+The app SHALL NOT write query strings or client IP addresses to its logs.
+
+#### Scenario: Request with a query string
+- **WHEN** a client sends `GET /healthz?x=secret`
+- **THEN** no log line contains `x=secret`
+- **AND** no log line contains the client IP address
+
+### Requirement: Proxy headers are not trusted
+The app SHALL ignore `X-Forwarded-*` and `CF-Connecting-IP` headers. The documented run command MUST pass `--no-proxy-headers`.
+
+#### Scenario: Forwarded headers present
+- **WHEN** a request carries `X-Forwarded-For` or `CF-Connecting-IP`
+- **THEN** the app does not use them for any decision
+- **AND** the documented run command includes `--no-proxy-headers`
+
+### Requirement: API docs not exposed
+The app SHALL NOT serve the interactive API docs or the OpenAPI schema.
+
+#### Scenario: Docs endpoints
+- **WHEN** a client requests `/docs`, `/redoc` or `/openapi.json`
+- **THEN** the response status is 404
 
 ### Requirement: Run documentation
 The README SHALL document how to run the app locally and how to expose it through a Cloudflare Tunnel.
@@ -54,6 +90,12 @@ The README SHALL document how to run the app locally and how to expose it throug
 - **THEN** `curl -i localhost:8000/healthz` returns 200
 - **AND** the README has an "Expose via Cloudflare Tunnel" section covering login, tunnel creation, DNS routing and running the tunnel
 
+#### Scenario: Tunnel safety notes
+- **WHEN** the README tunnel section is read
+- **THEN** it says to run the tunnel only while testing and to stop `cloudflared` afterwards
+- **AND** it says not to use `--reload` while the app is exposed
+- **AND** it says `cert.pem` and the tunnel credentials file must never be committed or shared
+
 ### Requirement: CI on pull requests
 The repository SHALL run lint and tests in CI on every pull request, using Python 3.12.
 
@@ -61,6 +103,12 @@ The repository SHALL run lint and tests in CI on every pull request, using Pytho
 - **WHEN** a pull request is opened or updated
 - **THEN** CI installs dependencies, runs `ruff check` and `pytest`
 - **AND** the check fails if either command fails
+
+#### Scenario: CI least privilege
+- **WHEN** the workflow file is inspected
+- **THEN** it declares `permissions: contents: read`
+- **AND** it triggers on `pull_request`, not `pull_request_target`
+- **AND** third-party actions are pinned to a full commit SHA or an exact version
 
 ### Requirement: Tests need no network
 Automated tests SHALL run without any outbound network access.
