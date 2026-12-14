@@ -52,3 +52,75 @@ scan history · scheduled re-scans · PDF export · bulk scans.
 
 **(inference)** marks a Linear detail I haven't checked against a Linear source yet. Check it during the week
 and record what I find in `support-learnings-log.md`. Checking it is part of the practice.
+
+---
+
+## Run locally
+
+Needs Python 3.12.
+
+```sh
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python -m botcheck
+```
+
+In another terminal:
+
+```sh
+curl -i localhost:8000/healthz   # 200 and {"status":"ok"}
+```
+
+`python -m botcheck` listens on `127.0.0.1:8000` only. Set `HOST` and `PORT` to change that
+(for example `PORT=9000 python -m botcheck`). Do not set `HOST=0.0.0.0` unless you want other
+machines on your network to reach the app.
+
+It is the same as this uvicorn command, with the safe defaults kept in `src/botcheck/server.py`:
+
+```sh
+uvicorn botcheck.main:app --host "${HOST:-127.0.0.1}" --port "${PORT:-8000}" \
+  --no-proxy-headers --no-access-log
+```
+
+- `--no-proxy-headers`: the app ignores `X-Forwarded-*` and `CF-Connecting-IP`.
+- `--no-access-log`: the access log would record client IPs and query strings, so it stays off.
+- `/docs`, `/redoc` and `/openapi.json` are turned off and return 404.
+
+### Test and lint
+
+```sh
+pytest
+ruff check .
+ruff format --check .
+```
+
+Tests need no internet access. They start a local server on `127.0.0.1` only.
+
+---
+
+## Expose via Cloudflare Tunnel
+
+Use this to reach the app from outside your LAN while testing. `cloudflared` connects out to Cloudflare
+and forwards traffic to `http://127.0.0.1:8000`, so the app stays bound to loopback and no inbound port is opened.
+Needs a domain whose DNS is on Cloudflare. Steps follow the
+[Cloudflare guide](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/)
+(checked 2026-12-14).
+
+1. Install: `brew install cloudflared`
+2. Log in (opens a browser; creates `~/.cloudflared/cert.pem`): `cloudflared tunnel login`
+3. Create the tunnel (creates `~/.cloudflared/<TUNNEL_ID>.json`; note the ID): `cloudflared tunnel create botcheck`
+4. Point a hostname at it: `cloudflared tunnel route dns botcheck <YOUR_HOSTNAME>`
+5. Create `~/.cloudflared/config.yml` from `deploy/cloudflared/config.example.yml`. Replace every `<PLACEHOLDER>`.
+   Keep the last rule, `service: http_status:404`.
+6. Start the app (`python -m botcheck`), then in another terminal: `cloudflared tunnel run botcheck`
+7. Check from outside your LAN (for example a phone on mobile data): `curl -i https://<YOUR_HOSTNAME>/healthz`
+
+### Safety notes
+
+- Run the tunnel only while you are testing. Stop `cloudflared` (Ctrl+C) when you are done.
+- Do not use `--reload` (or any dev server) while the app is exposed. Whatever listens on `127.0.0.1:8000` is public.
+- Never commit or share `cert.pem` or the tunnel credentials file (`<TUNNEL_ID>.json`). Keep the real
+  `config.yml` in `~/.cloudflared/`, not in the repo. `.gitignore` covers `.cloudflared/`, `*.pem` and
+  `deploy/cloudflared/*` (except the template) as a safety net.
+- Do not put your real hostname, tunnel ID or account email in files that are committed.
+- There is no login or rate limit on the app yet. Only `/` and `/healthz` exist, and the app makes no outbound requests.

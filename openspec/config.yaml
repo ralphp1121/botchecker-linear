@@ -1,0 +1,47 @@
+schema: spec-driven
+
+context: |
+  Project: BotCheck — a free web app that scans one public URL and reports bot-traffic readiness.
+
+  Users: small-site owners, indie devs, e-commerce/marketing folks who are not security experts.
+
+  v1 capabilities:
+  - safe-fetch: fetch a user-supplied URL safely (SSRF guard, timeouts, redirect + size caps, honest User-Agent)
+  - robots: parse robots.txt; report disallow rules, sitemaps, AI-crawler directives
+  - security-headers: check HSTS, CSP, frame-ancestors/X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
+  - bot-signals: detect publicly documented bot-protection/CDN/WAF signals from headers, cookies, script hosts,
+    using a versioned signatures.json where every rule cites a public source URL
+  - challenge-detection: recognise challenge/block/rate-limit responses and stop (never bypass)
+  - scoring: 0–100 weighted score; every finding has a plain-English "what this means / what to do"
+  - web-ui: form + results page + JSON export (Jinja2 + HTMX), mobile-friendly
+  - abuse-protection: per-IP rate limit on BotCheck itself, short result cache, no personal data in logs
+
+  Stack: Python 3.12, FastAPI, httpx, Jinja2 + HTMX, pytest, ruff. CI on GitHub Actions. Deployed on a free tier.
+
+  Constraints:
+  - Passive and polite only: max ~5 outbound requests per scan, 10 s timeout, no retry loops, never attempt to bypass a challenge.
+  - Public signals only; no proprietary or employer knowledge.
+  - Each OpenSpec change maps to exactly one Linear issue (BOT-n). Change folder names start with the issue key, e.g. bot-4-security-headers.
+  - Keep changes small enough to ship in 2–3 hours.
+
+  Out of scope for v1: accounts, scan history, scheduled scans, PDF export, bulk scans, Linear feedback widget (v2).
+
+  User-facing text: plain English for non-experts. Every finding answers "what this means" and "what to do" in one sentence each.
+
+rules:
+  proposal:
+    - Name the Linear issue key (BOT-n) the change maps to.
+    - Always state what is out of scope.
+  specs:
+    - Scanner scenarios must respect the hard rules (SSRF guard after every redirect, no challenge bypass, no personal data in logs).
+  tasks:
+    - Break tasks into chunks of at most 2 hours.
+    - Include tests (pytest, network mocked) and keep ruff and CI green.
+
+operations:
+  apply:
+    guidance:
+      - Do not write feature code until the change has been reviewed and approved by Ralph.
+  archive:
+    guidance:
+      - After archiving, remind Ralph to comment on the Linear issue, "Spec archived: openspec/specs/<capability>".
