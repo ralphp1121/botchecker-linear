@@ -13,3 +13,6 @@ deploy/cloudflared/*
 !deploy/cloudflared/config.example.yml
 deploy/**/credentials*.json
 *.egg-info/
+
+# Support drill answer keys
+agents-workspace/support-sim/sealed/

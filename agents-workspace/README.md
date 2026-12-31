@@ -33,7 +33,7 @@ Cross-agent requests go through `SendMessage`, never by editing another agent's 
 ## Linear protocol (all agents, via the Linear MCP)
 
 - **Tag every comment** with the role: `[PM]`, `[DevOps]`, `[Security]`.
-- **Allowed on existing BOT issues:** comment, change status, labels and links (PR, OpenSpec change folder). Read statuses and labels with `list_issue_statuses` / `list_issue_labels` first. Never guess names.
+- **Allowed on existing BOT issues:** comment, change status, labels and links (PR, OpenSpec change folder). Read statuses and labels with `RetrieveEntities` (team statuses) / `ListIssueLabels` first. Never guess names.
 - **Labels:** reuse the team's existing ones: Role (PM, DevOps, Security, Support), Type (Bug, Feature, Improvement, Chore, Docs), Area, Source. Role records who owns or raised the issue. See `linear-workspace-setup.md`.
 - **Creating issues:** search for duplicates first, then use the matching template.
   - secops: "Security finding" (Role: Security, Type: Bug)
@@ -61,3 +61,9 @@ Cross-agent requests go through `SendMessage`, never by editing another agent's 
 - No feature code before Ralph approves the spec.
 - No merge and no production deploy without Ralph's explicit yes.
 - Scanner hard rules from `CLAUDE.md` apply to every change.
+
+## Support drills (support-sim)
+
+A fourth role, outside the delivery team. It writes `agents-workspace/support-sim/**`, `support-learnings-log.md`,
+and throwaway `sim/` branches. Rules: `support-sim/README.md`. `devops` and `secops` join a drill only when Ralph asks,
+read-only.

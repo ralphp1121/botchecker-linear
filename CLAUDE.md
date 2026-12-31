@@ -35,3 +35,8 @@ Python 3.12 · FastAPI · httpx · Jinja2 + HTMX · pytest · ruff · GitHub Act
 ## Writing style for user-facing text
 Plain English for non-experts. Every finding answers "what this means" and "what to do" in one sentence each.
 Short sentences, no jargon without a one-line explanation.
+
+## Support drills
+`/simulate-bug` runs a Linear support drill with `support-sim` (see `agents-workspace/support-sim/README.md`).
+Drills change no product behaviour, so they need no OpenSpec change or product issue. Merging a drill PR into its
+`sim/` base branch still needs Ralph's explicit yes. Do not read `agents-workspace/support-sim/sealed/`.
